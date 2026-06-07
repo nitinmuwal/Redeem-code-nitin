@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>✨ REWARD HUB · BY NITIN ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #f0f4ff;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .app-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 48px;
+            padding: 24px 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+        .settings-btn:active { transform: scale(0.94); }
+        .modal {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal.visible { visibility: visible; opacity: 1; }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 40px;
+            padding: 24px;
+            text-align: center;
+        }
+        .modal-content textarea {
+            width:100%;
+            padding:12px;
+            border-radius: 28px;
+            border:1px solid #cbd5e1;
+            margin:12px 0;
+            font-family: inherit;
+        }
+        .splash {
+            position: fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background: radial-gradient(circle at 30% 20%, #ffffff, #eef2ff);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+        .splash-card {
+            background: white;
+            border-radius: 56px;
+            padding: 32px 24px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.1);
+        }
+        .loader {
+            width: 70px;
+            height: 70px;
+            border: 5px solid #e0e7ff;
+            border-top: 5px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .input-group { margin: 12px 0; text-align: left; }
+        .input-group label { font-weight: 500; font-size: 0.8rem; color: #1e293b; }
+        .input-group input {
+            width:100%;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            background: #f9fafb;
+        }
+        .btn {
+            background: linear-gradient(95deg, #3b82f6, #8b5cf6);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin: 6px 4px;
+        }
+        .btn-outline { background: transparent; border: 1px solid #3b82f6; color: #3b82f6; }
+        .main-panel { display: none; }
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            padding: 12px 20px;
+            border-radius: 60px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .points-badge { background: #e0f2fe; padding: 6px 14px; border-radius: 40px; color: #0284c7; font-weight: bold; }
+        .task-grid { display: flex; flex-direction: column; gap: 18px; margin: 20px 0; }
+        .task-card { background: white; border-radius: 32px; padding: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.03); border: 1px solid #eef2ff; }
+        .task-title { font-size: 1.2rem; display: flex; justify-content: space-between; font-weight: 700; }
+        .counter { background: #f1f5f9; padding: 4px 12px; border-radius: 40px; font-size: 0.8rem; }
+        .task-btn { width: 100%; margin-top: 10px; background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+        .action-area { margin-top: 15px; background: #f9f9ff; border-radius: 28px; padding: 12px; display: none; border: 1px solid #e2e8f0; }
+        canvas { background: #fff; border-radius: 20px; max-width: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .match-options { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+        .match-card { background: white; padding: 8px 18px; border-radius: 40px; cursor: pointer; border: 1px solid #cbd5e1; transition: 0.1s; }
+        .match-card:active { background: #eef2ff; }
+        .redeem-section { margin-top: 20px; background: #fefce8; border-radius: 32px; padding: 16px; border: 1px solid #fde047; }
+        .wheel-container { text-align: center; }
+        canvas#wheelCanvas { background: #f1f5f9; border-radius: 50%; margin: 10px auto; width: 260px; height: 260px; }
+        .spin-pointer { width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #ef4444; margin: 0 auto; position: relative; top: -10px; }
+        .admin-panel { margin-top: 24px; background: #f1f5f9; border-radius: 28px; padding: 16px; display: none; }
+        .admin-panel.visible { display: block; }
+        .small-btn { background: #3b82f6; color: white; font-size: 0.8rem; padding: 6px 12px; border-radius: 40px; border: none; margin: 4px; }
+        .feedback-msg { font-size: 0.7rem; color: #475569; margin-top: 6px; }
+        .promo-input { display: flex; gap: 8px; margin-top: 10px; }
+        .draw-prompt { background: #eef2ff; padding: 8px; border-radius: 30px; margin-bottom: 10px; font-weight: 500; }
+        .refresh-admin { background: #475569; color: white; border: none; border-radius: 40px; padding: 4px 12px; font-size: 0.7rem; cursor: pointer; float: right; }
+        .reset-device-btn { background: #ef4444; color: white; border: none; border-radius: 40px; padding: 8px 12px; font-size: 0.8rem; margin-top: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splashScreen" class="splash">
+    <div class="splash-card">
+        <div class="loader"></div>
+        <div class="splash-title" style="font-size:1.5rem;">⚡ REWARD HUB ⚡</div>
+        <div style="margin: 12px 0;">Login to earn points & redeem</div>
+        <div id="authPanel">
+            <div class="input-group"><label>📧 Email</label><input type="email" id="loginEmail" placeholder="your@email.com" autocomplete="off"></div>
+            <div class="input-group"><label>🔒 Password</label><input type="password" id="loginPassword" placeholder="••••••"></div>
+            <div id="authError" class="error-msg" style="color:#dc2626; min-height: 40px;"></div>
+            <div><button class="btn" id="doLoginBtn">🔑 Login</button><button class="btn btn-outline" id="doRegisterBtn">📝 Register</button></div>
+            <button id="resetDeviceBtn" class="reset-device-btn">⚠️ Reset Device (Clear Session)</button>
+            <div style="font-size: 10px; margin-top: 14px;">Admin: NITIN DEVELOPER OSINT (auto-created)</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="main-panel">
+    <div class="app-container">
+        <button class="settings-btn" id="settingsBtn">⚙️</button>
+        <div class="user-header">
+            <div class="greeting" id="userGreeting">Hello</div>
+            <div class="points-badge" id="pointsDisplay">⭐ Points: 0</div>
+            <button class="btn logout-btn" id="logoutBtn" style="background:#eef2ff; color:#1e293b;">🚪 Logout</button>
+        </div>
+        <div class="task-grid">
+            <!-- Scratch Card -->
+            <div class="task-card"><div class="task-title">🧽 Scratch Card <span class="counter" id="scratchCount">0/5</span></div>
+                <button class="btn task-btn" id="scratchBtn">✨ Scratch (2 pts)</button>
+                <div id="scratchZone" class="action-area"><canvas id="scratchCanvas" width="280" height="160"></canvas><div class="feedback-msg" id="scratchMsg">Drag to scratch → win points</div></div>
+            </div>
+            <!-- Paint -->
+            <div class="task-card"><div class="task-title">🎨 Creative Paint <span class="counter" id="paintCount">0/5</span></div>
+                <button class="btn task-btn" id="paintBtn">🖌️ New Art (2 pts)</button>
+                <div id="paintZone" class="action-area">
+                    <div id="paintPrompt" class="draw-prompt">🎨 Draw: a cute cat</div>
+                    <canvas id="paintCanvas" width="280" height="160"></canvas>
+                    <div style="display:flex; gap:8px; margin-top:8px;"><button class="btn" id="savePaintBtn" style="background:#22c55e;">💾 Save & Earn</button><button class="btn" id="clearPaintBtn">🗑️ Clear</button></div>
+                    <div class="feedback-msg" id="paintFeedback"></div>
+                </div>
+            </div>
+            <!-- Match Game -->
+            <div class="task-card"><div class="task-title">🃏 Match Game <span class="counter" id="matchCount">0/5</span></div>
+                <button class="btn task-btn" id="matchBtn">🎴 New Match (2 pts)</button>
+                <div id="matchZone" class="action-area"><div id="matchQuestion"></div><div id="matchOptions" class="match-options"></div><div class="feedback-msg" id="matchFeedback"></div></div>
+            </div>
+            <!-- Spin Wheel -->
+            <div class="task-card"><div class="task-title">🎡 Lucky Spin <span class="counter" id="spinCount">0/3</span></div>
+                <button class="btn task-btn" id="spinBtn">🔄 Open Wheel</button>
+                <div id="spinZone" class="action-area">
+                    <div class="wheel-container"><div class="spin-pointer"></div><canvas id="wheelCanvas" width="260" height="260"></canvas>
+                    <button class="btn" id="doSpinBtn" style="background:#8b5cf6;">🎲 SPIN NOW</button><div class="feedback-msg" id="spinFeedback"></div></div>
+                </div>
+            </div>
+            <!-- Watch Ad -->
+            <div class="task-card"><div class="task-title">📺 Watch Ad <span class="counter" id="adCount">0/3</span></div>
+                <button class="btn task-btn" id="adBtn">▶️ Watch 20s Ad (2 pts)</button>
+                <div id="adZone" class="action-area"><div style="background:#f1f5f9; padding:20px; text-align:center; border-radius:24px;"><div>🎬 Sponsor Message</div><div id="adTimer" class="timer-text">20s left</div><progress id="adProgress" value="0" max="20"></progress></div><div class="feedback-msg" id="adFeedback"></div></div>
+            </div>
+            <!-- Telegram Join -->
+            <div class="task-card"><div class="task-title">📱 Join Telegram <span id="tgStatus">⚪ Not claimed</span></div>
+                <button class="btn task-btn" id="tgBtn">🤝 Join TG & Claim 5 Points</button>
+                <div id="tgZone" class="action-area">
+                    <p>👉 Click link & stay on page 10 seconds → claim bonus</p>
+                    <a href="https://t.me/freemaalhaajo" target="_blank" id="tgLink" style="color:#2563eb; display:inline-block; margin:6px 0;">🔗 Join Telegram Channel</a>
+                    <div id="tgTimerDisplay" style="font-weight:bold;"></div>
+                    <button class="btn" id="verifyTgBtn" style="background:#16a34a;" disabled>⏳ Wait 10s...</button>
+                    <div class="feedback-msg" id="tgFeedback"></div>
+                </div>
+            </div>
+            <!-- Promo Code -->
+            <div class="task-card"><div class="task-title">🎟️ Promo Code</div><div class="promo-input"><input type="text" id="promoCodeInput" placeholder="Enter code"><button class="btn" id="redeemPromoBtn">Redeem</button></div><div class="feedback-msg" id="promoFeedback"></div></div>
+        </div>
+        <!-- Reward Request -->
+        <div class="redeem-section"><div style="font-weight:bold;">🎁 Redeem Real Code</div>
+            <button class="btn code-btn" id="redeemMainBtn">🔓 Request Reward →</button>
+            <div id="redeemPanel" style="display:none; margin-top:12px;">
+                <select id="redeemOption"><option value="10">10 Rs Code → 100 Points</option><option value="20">20 Rs Code → 200 Points</option><option value="50">50 Rs Code → 450 Points</option></select>
+                <input type="email" id="redeemEmail" placeholder="Your Gmail for code"><button class="btn" id="requestRedeemBtn">📩 Send Request (Pending admin)</button><div class="feedback-msg" id="redeemFeedback"></div>
+            </div>
+            <div id="userRequestStatus" style="margin-top:15px;"></div>
+        </div>
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="admin-panel">
+            <div class="admin-title">🛠️ ADMIN CONTROL <button id="adminRefreshBtn" class="refresh-admin">⟳ Refresh</button></div>
+            <div><strong>📢 Complaints (Contact)</strong></div>
+            <select id="complaintSelect"><option>-- Select Complaint --</option></select>
+            <textarea id="adminReplyInput" placeholder="Type admin reply..." rows="2" style="width:100%; border-radius:20px; margin:8px 0;"></textarea>
+            <button class="small-btn" id="sendReplyBtn">✉️ Send Reply</button>
+            <hr style="margin:12px 0;">
+            <div><strong>🎁 Reward Requests (Redeem Codes)</strong></div>
+            <select id="viewRequestsSelect"><option>-- Select Request --</option></select>
+            <button class="small-btn" id="verifyCompleteReqBtn">✅ Mark as Delivered</button>
+            <div style="margin-top:12px;"><input type="text" id="newPromoCode" placeholder="New PromoCode" style="width:45%;"><input type="number" id="promoPoints" placeholder="Points" style="width:30%;"><button class="small-btn" id="createPromoBtn">➕ Create Promo</button></div>
+            <div class="feedback-msg" id="adminFeedback"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Complaint Modal -->
+<div id="complaintModal" class="modal">
+    <div class="modal-content">
+        <h3>📢 Contact Admin / Report Issue</h3>
+        <textarea id="complaintText" rows="3" placeholder="Describe your problem or message..."></textarea>
+        <button class="btn" id="submitComplaintBtn">Send Message</button>
+        <button class="btn-outline" id="closeModalBtn">Cancel</button>
+    </div>
+</div>
+
+<script>
+    // ---------- STORAGE KEYS ----------
+    const USERS_KEY = "radium_users_final_v5";
+    const SESSION_DEVICE_KEY = "radium_device_session_v5";
+    const PROMO_KEY = "radium_promocodes_v5";
+    const REDEEM_REQUESTS_KEY = "radium_redeem_requests_v5";
+    const COMPLAINTS_KEY = "radium_complaints_v5";
+    const ADMIN_EMAIL = "nitinshab43@gmail.com";
+    const ADMIN_PASS = "NITINADMIN";
+
+    function getTodayStr() { return new Date().toISOString().slice(0,10); }
+    
+    function initStorage() {
+        if(!localStorage.getItem(USERS_KEY)) localStorage.setItem(USERS_KEY, JSON.stringify({}));
+        if(!localStorage.getItem(PROMO_KEY)) localStorage.setItem(PROMO_KEY, JSON.stringify([{ code: "WELCOME50", points: 50, usedBy: [] }]));
+        if(!localStorage.getItem(REDEEM_REQUESTS_KEY)) localStorage.setItem(REDEEM_REQUESTS_KEY, JSON.stringify([]));
+        if(!localStorage.getItem(COMPLAINTS_KEY)) localStorage.setItem(COMPLAINTS_KEY, JSON.stringify([]));
+        
+        // ENSURE ADMIN USER EXISTS
+        let users = JSON.parse(localStorage.getItem(USERS_KEY));
+        let adminExists = false;
+        for(let uid in users) if(users[uid].email === ADMIN_EMAIL) { adminExists = true; break; }
+        if(!adminExists) {
+            const adminId = "admin_" + Date.now();
+            users[adminId] = { id: adminId, email: ADMIN_EMAIL, password: ADMIN_PASS, data: defaultUserData() };
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+    }
+    initStorage();
+
+    function defaultUserData() {
+        return { points: 0, scratchDone: 0, paintDone: 0, matchDone: 0, adDone: 0, spinDone: 0, tgClaimed: false, lastDate: getTodayStr(), usedPromoCodes: [] };
+    }
+    function resetDailyIfNeeded(d) { let today=getTodayStr(); if(d.lastDate!==today){ d.scratchDone=0; d.paintDone=0; d.matchDone=0; d.adDone=0; d.spinDone=0; d.lastDate=today; } return d; }
+    function getAllUsers() { return JSON.parse(localStorage.getItem(USERS_KEY)); }
+    function saveAllUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+    function getDeviceSession() { return localStorage.getItem(SESSION_DEVICE_KEY); }
+    function setDeviceSession(e) { localStorage.setItem(SESSION_DEVICE_KEY, e); }
+    function clearDeviceSession() { localStorage.removeItem(SESSION_DEVICE_KEY); localStorage.removeItem("radium_current_user_session_v5"); }
+
+    function registerUser(email, pwd) {
+        if(!email || !pwd) return {success:false, msg:"Email and password required"};
+        email = email.trim().toLowerCase();
+        let users = getAllUsers();
+        for(let uid in users) if(users[uid].email === email) return {success:false, msg:"Email already registered"};
+        let newId = "user_" + Date.now() + "_" + Math.random().toString(36);
+        users[newId] = { id: newId, email: email, password: pwd, data: defaultUserData() };
+        saveAllUsers(users);
+        return {success:true, msg:"✅ Registered! Now click Login."};
+    }
+
+    function loginUser(email, pwd) {
+        email = email.trim().toLowerCase();
+        let users = getAllUsers();
+        let device = getDeviceSession();
+        for(let uid in users) {
+            let user = users[uid];
+            if(user.email === email && user.password === pwd) {
+                if(email !== ADMIN_EMAIL && device && device !== email) {
+                    return {success:false, msg:"Another account active. Logout or reset device."};
+                }
+                setDeviceSession(email);
+                let clonedUser = JSON.parse(JSON.stringify(user));
+                clonedUser.data = resetDailyIfNeeded(clonedUser.data);
+                users[uid].data = clonedUser.data;
+                saveAllUsers(users);
+                return {success:true, user: clonedUser};
+            }
+        }
+        return {success:false, msg:"Invalid email or password. Register first."};
+    }
+
+    function logout() { clearDeviceSession(); location.reload(); }
+    const SESSION_KEY = "radium_current_user_session_v5";
+    function saveUserSession(user) { localStorage.setItem(SESSION_KEY, JSON.stringify({userId: user.id})); }
+    function loadSession() {
+        let raw = localStorage.getItem(SESSION_KEY);
+        if(!raw) return null;
+        try{
+            let {userId} = JSON.parse(raw);
+            let users = getAllUsers();
+            if(users[userId]){
+                let user = JSON.parse(JSON.stringify(users[userId]));
+                user.data = resetDailyIfNeeded(user.data);
+                users[userId].data = user.data;
+                saveAllUsers(users);
+                let device = getDeviceSession();
+                if(user.email !== ADMIN_EMAIL && device && device !== user.email) return null;
+                return user;
+            }
+        } catch(e) {}
+        return null;
+    }
+    function updateUser(userId, newData){ let u=getAllUsers(); if(u[userId]){ u[userId].data=newData; saveAllUsers(u); } }
+
+    let currentUser = null;
+    let adInterval = null, scratchInterval = null, tgCountdown = null;
+
+    function refreshAdminData() {
+        if(!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+        // Complaints
+        let complaints = JSON.parse(localStorage.getItem(COMPLAINTS_KEY));
+        let complaintSelect = document.getElementById('complaintSelect');
+        complaintSelect.innerHTML = '<option value="">-- Select Complaint --</option>';
+        complaints.forEach(c => { let opt = document.createElement('option'); opt.value = c.id; opt.textContent = `${c.userEmail} | ${c.status} | ${c.problem.substring(0,35)}`; complaintSelect.appendChild(opt); });
+        // Redeem requests
+        let reqs = JSON.parse(localStorage.getItem(REDEEM_REQUESTS_KEY));
+        let reqSelect = document.getElementById('viewRequestsSelect');
+        reqSelect.innerHTML = '<option value="">-- Select Request --</option>';
+        reqs.forEach(r => { let opt = document.createElement('option'); opt.value = r.id; opt.textContent = `${r.userEmail} | ${r.requestedCode} → ${r.gmailForCode} | ${r.status}`; reqSelect.appendChild(opt); });
+    }
+    
+    function updateUI() {
+        if(!currentUser) return;
+        let d = currentUser.data;
+        document.getElementById('scratchCount').innerText = `${d.scratchDone}/5`;
+        document.getElementById('paintCount').innerText = `${d.paintDone}/5`;
+        document.getElementById('matchCount').innerText = `${d.matchDone}/5`;
+        document.getElementById('adCount').innerText = `${d.adDone}/3`;
+        document.getElementById('spinCount').innerText = `${d.spinDone||0}/3`;
+        document.getElementById('pointsDisplay').innerHTML = `⭐ Points: ${d.points}`;
+        document.getElementById('userGreeting').innerHTML = `👋 ${currentUser.email.split('@')[0]}`;
+        document.getElementById('tgStatus').innerHTML = d.tgClaimed ? "✅ Claimed (5 pts)" : "⚪ Not claimed";
+        document.getElementById('scratchBtn').disabled = d.scratchDone>=5;
+        document.getElementById('paintBtn').disabled = d.paintDone>=5;
+        document.getElementById('matchBtn').disabled = d.matchDone>=5;
+        document.getElementById('adBtn').disabled = d.adDone>=3;
+        document.getElementById('spinBtn').disabled = (d.spinDone||0)>=3;
+        if(d.tgClaimed) document.getElementById('tgBtn').disabled = true;
+        
+        // Show user request status
+        let reqs = JSON.parse(localStorage.getItem(REDEEM_REQUESTS_KEY));
+        let userReqs = reqs.filter(r => r.userId === currentUser.id);
+        let pending = userReqs.find(r => r.status === "pending");
+        let completed = userReqs.find(r => r.status === "completed");
+        let statusDiv = document.getElementById('userRequestStatus');
+        if(pending) statusDiv.innerHTML = '<div class="btn code-btn" style="background:#facc15; color:#422006; width:100%;">⏳ REQUEST PENDING · ADMIN WILL RESPOND</div>';
+        else if(completed) statusDiv.innerHTML = '<div class="btn code-btn" style="background:#22c55e; color:white; width:100%;">✅ CODE DELIVERED ✅</div>';
+        else statusDiv.innerHTML = '';
+        
+        let adminPanel = document.getElementById('adminPanel');
+        if(currentUser.email === ADMIN_EMAIL && currentUser.password === ADMIN_PASS){
+            adminPanel.classList.add('visible');
+            refreshAdminData();
+        } else adminPanel.classList.remove('visible');
+    }
+
+    function incrementTask(type, pts=2) {
+        let nd = {...currentUser.data};
+        let allowed = false;
+        if(type==='scratch' && nd.scratchDone<5){ nd.scratchDone++; allowed=true; }
+        else if(type==='paint' && nd.paintDone<5){ nd.paintDone++; allowed=true; }
+        else if(type==='match' && nd.matchDone<5){ nd.matchDone++; allowed=true; }
+        else if(type==='ad' && nd.adDone<3){ nd.adDone++; allowed=true; }
+        else if(type==='spin' && (nd.spinDone||0)<3){ nd.spinDone=(nd.spinDone||0)+1; allowed=true; }
+        if(allowed){ nd.points += pts; currentUser.data = nd; updateUser(currentUser.id, nd); updateUI(); return true; }
+        return false;
+    }
+
+    // SPIN WHEEL (unchanged but working)
+    const spinSegments = [1, 0, "🎁PROMO", 1, 0, "🎁PROMO", 1, 0];
+    let spinning = false;
+    function drawWheel() {
+        let canvas = document.getElementById('wheelCanvas');
+        if(!canvas) return;
+        let ctx = canvas.getContext('2d');
+        let w=canvas.width, h=canvas.height, cx=w/2, cy=h/2, rad=w/2-5;
+        let angleStep = (Math.PI*2)/spinSegments.length;
+        ctx.clearRect(0,0,w,h);
+        for(let i=0;i<spinSegments.length;i++){
+            let start = i*angleStep, end = start+angleStep;
+            ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,rad,start,end);
+            ctx.fillStyle = `hsl(${i*45},70%,60%)`; ctx.fill();
+            ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+angleStep/2);
+            ctx.fillStyle="white"; ctx.font="bold 14px 'Segoe UI'"; ctx.fillText(spinSegments[i].toString(), rad-30, 10);
+            ctx.restore();
+        }
+        ctx.beginPath(); ctx.arc(cx,cy,15,0,2*Math.PI); ctx.fillStyle="#ffdd44"; ctx.fill();
+    }
+    function createPromoCodeGlobal(code, points) {
+        let promos = JSON.parse(localStorage.getItem(PROMO_KEY));
+        if(!promos.find(p=>p.code===code)){
+            promos.push({ code: code, points: points, usedBy: [] });
+            localStorage.setItem(PROMO_KEY, JSON.stringify(promos));
+        }
+    }
+    function spinWheel() {
+        if(spinning) return;
+        if((currentUser.data.spinDone||0)>=3){ document.getElementById('spinFeedback').innerHTML="Daily limit (3/3)"; return; }
+        spinning=true;
+        let steps=25, step=0, currentAngle=0;
+        let reward = spinSegments[Math.floor(Math.random()*spinSegments.length)];
+        let canvas = document.getElementById('wheelCanvas');
+        let ctx = canvas.getContext('2d');
+        function animate(){
+            step++;
+            currentAngle += 0.38;
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            let w=canvas.width, h=canvas.height, cx=w/2, cy=h/2, rad=w/2-5;
+            let angleStep=(Math.PI*2)/spinSegments.length;
+            for(let i=0;i<spinSegments.length;i++){
+                let start=i*angleStep+currentAngle, end=start+angleStep;
+                ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,rad,start,end);
+                ctx.fillStyle=`hsl(${i*45},70%,60%)`; ctx.fill();
+                ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+angleStep/2);
+                ctx.fillStyle="white"; ctx.font="bold 14px"; ctx.fillText(spinSegments[i].toString(), rad-30, 10);
+                ctx.restore();
+            }
+            ctx.beginPath(); ctx.arc(cx,cy,15,0,2*Math.PI); ctx.fillStyle="#ffdd44"; ctx.fill();
+            if(step>=steps){
+                spinning=false;
+                let earned=false;
+                if(reward===1){ earned=incrementTask('spin',1); document.getElementById('spinFeedback').innerHTML=earned?"🎉 +1 Point!":"Limit"; }
+                else if(reward===0){ earned=incrementTask('spin',0); document.getElementById('spinFeedback').innerHTML=earned?"😢 0 Points!":"Limit"; }
+                else if(reward==="🎁PROMO"){
+                    let newCode = "SPIN" + Math.floor(Math.random()*10000);
+                    let promoPoints = 30;
+                    createPromoCodeGlobal(newCode, promoPoints);
+                    let nd = {...currentUser.data};
+                    if((nd.spinDone||0)<3){
+                        nd.spinDone = (nd.spinDone||0)+1;
+                        currentUser.data=nd;
+                        updateUser(currentUser.id, nd);
+                        document.getElementById('spinFeedback').innerHTML = `🎁 PROMO WIN! Code: ${newCode} (worth ${promoPoints} pts) · redeem in promo section`;
+                        updateUI();
+                        earned=true;
+                    } else earned=false;
+                }
+                drawWheel();
+                return;
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
+    // PAINT
+    function initPaintSession() {
+        let canvas = document.getElementById('paintCanvas');
+        canvas.width = 280; canvas.height = 160;
+        let ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        let painting = false;
+        function getPos(e) {
+            let rect = canvas.getBoundingClientRect();
+            let scaleX = canvas.width/rect.width, scaleY = canvas.height/rect.height;
+            let clientX, clientY;
+            if(e.touches){ clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; e.preventDefault();}
+            else { clientX = e.clientX; clientY = e.clientY; }
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        }
+        function start(e){ painting=true; let p=getPos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+        function draw(e){ if(!painting) return; let p=getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+        canvas.removeEventListener('mousedown', start); canvas.removeEventListener('mousemove', draw);
+        canvas.removeEventListener('touchstart', start); canvas.removeEventListener('touchmove', draw);
+        canvas.addEventListener('mousedown', start); window.addEventListener('mouseup',()=>painting=false);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchstart', start); canvas.addEventListener('touchmove', draw); canvas.addEventListener('touchend',()=>painting=false);
+        document.getElementById('clearPaintBtn').onclick = () => { ctx.fillStyle='white'; ctx.fillRect(0,0,canvas.width,canvas.height); };
+        document.getElementById('savePaintBtn').onclick = () => {
+            if(currentUser.data.paintDone>=5){ document.getElementById('paintFeedback').innerHTML='Daily limit reached'; return; }
+            let success = incrementTask('paint',2);
+            document.getElementById('paintFeedback').innerHTML = success ? '🎨 +2 Points! Art saved' : 'Limit';
+            if(success) setTimeout(()=>{ document.getElementById('paintZone').style.display='none'; },1300);
+        };
+    }
+
+    // SCRATCH
+    function setupScratch() {
+        let canvas = document.getElementById('scratchCanvas');
+        canvas.width = 280; canvas.height = 160;
+        let ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#2d3e50'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('💎 SCRATCH', 85, 90);
+        ctx.globalCompositeOperation = 'destination-out';
+        let drawing = false;
+        function getPos(e){
+            let rect = canvas.getBoundingClientRect();
+            let sx = canvas.width/rect.width, sy = canvas.height/rect.height;
+            let cx,cy;
+            if(e.touches){ cx=e.touches[0].clientX; cy=e.touches[0].clientY; e.preventDefault();}
+            else { cx=e.clientX; cy=e.clientY; }
+            return { x: (cx-rect.left)*sx, y:(cy-rect.top)*sy };
+        }
+        function drawPixel(e){
+            if(!drawing) return;
+            let p = getPos(e);
+            ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI*2); ctx.fill();
+        }
+        canvas.addEventListener('mousedown',()=>drawing=true); window.addEventListener('mouseup',()=>drawing=false);
+        canvas.addEventListener('mousemove',drawPixel);
+        canvas.addEventListener('touchstart',()=>drawing=true); canvas.addEventListener('touchmove',drawPixel); canvas.addEventListener('touchend',()=>drawing=false);
+        if(scratchInterval) clearInterval(scratchInterval);
+        scratchInterval = setInterval(() => {
+            let imgData = ctx.getImageData(0,0,canvas.width,canvas.height);
+            let totalPixels = imgData.data.length/4;
+            let erased=0;
+            for(let i=3; i<imgData.data.length; i+=4) if(imgData.data[i]===0) erased++;
+            if((erased/totalPixels)*100 > 48){
+                clearInterval(scratchInterval);
+                if(incrementTask('scratch',2)){
+                    document.getElementById('scratchMsg').innerHTML = '✅ +2 Points!';
+                    setTimeout(()=>{ document.getElementById('scratchZone').style.display='none'; },1200);
+                } else document.getElementById('scratchMsg').innerHTML = 'Limit reached';
+            }
+        }, 300);
+    }
+
+    // BIND ALL EVENTS
+    function bindAllEvents() {
+        document.getElementById('scratchBtn').onclick = () => { if(currentUser.data.scratchDone>=5){ alert('Daily limit 5/5'); return; } document.getElementById('scratchZone').style.display = 'block'; setupScratch(); };
+        document.getElementById('paintBtn').onclick = () => { if(currentUser.data.paintDone>=5){ alert('Paint limit'); return; } let prompts = ["Draw a cat 🐱","Draw a sun ☀️","Draw a tree 🌳","Draw a flower 🌸","Draw a heart ❤️","Draw a car 🚗"]; document.getElementById('paintPrompt').innerHTML = `🎨 Draw: ${prompts[Math.floor(Math.random()*prompts.length)]}`; document.getElementById('paintZone').style.display = 'block'; initPaintSession(); };
+        document.getElementById('matchBtn').onclick = () => { if(currentUser.data.matchDone>=5){ alert('Match limit'); return; } const matchDB = [{question:"Red color",correct:"🔴 Red",options:["🔴 Red","🟢 Green","🔵 Blue"]},{question:"Blue color",correct:"🔵 Blue",options:["🟡 Yellow","🔵 Blue","🟣 Purple"]},{question:"Green color",correct:"🟢 Green",options:["🟠 Orange","🟢 Green","⚫ Black"]}]; let q = matchDB[Math.floor(Math.random()*matchDB.length)]; document.getElementById('matchQuestion').innerHTML = `🤔 "${q.question}" - choose:`; let optsDiv = document.getElementById('matchOptions'); optsDiv.innerHTML = ''; q.options.forEach(opt => { let div = document.createElement('div'); div.className='match-card'; div.innerText=opt; div.onclick=()=>{ if(opt===q.correct){ let ok=incrementTask('match',2); document.getElementById('matchFeedback').innerHTML=ok?'✅ +2 Points!':'Limit'; if(ok) setTimeout(()=>document.getElementById('matchZone').style.display='none',1000);} else document.getElementById('matchFeedback').innerHTML='❌ Try again'; }; optsDiv.appendChild(div); }); document.getElementById('matchZone').style.display = 'block'; };
+        document.getElementById('adBtn').onclick = () => { if(currentUser.data.adDone>=3){ alert('Ad limit'); return; } document.getElementById('adZone').style.display = 'block'; let sec=20; let timerDiv=document.getElementById('adTimer'); let prog=document.getElementById('adProgress'); prog.value=0; timerDiv.innerText=`${sec}s left`; if(adInterval) clearInterval(adInterval); adInterval = setInterval(()=>{ sec--; prog.value=20-sec; timerDiv.innerText=`${sec}s left`; if(sec<=0){ clearInterval(adInterval); let ok=incrementTask('ad',2); document.getElementById('adFeedback').innerHTML=ok?'📺 +2 Points!':'Limit'; if(ok) setTimeout(()=>document.getElementById('adZone').style.display='none',1300); } },1000); };
+        document.getElementById('doSpinBtn').onclick = spinWheel;
+        document.getElementById('spinBtn').onclick = () => { if((currentUser.data.spinDone||0)>=3){ alert('Spin limit 3/3'); return; } document.getElementById('spinZone').style.display='block'; drawWheel(); };
+        document.getElementById('tgBtn').onclick = () => document.getElementById('tgZone').style.display='block';
+        document.getElementById('tgLink').onclick = (e) => { e.preventDefault(); window.open(e.target.href,'_blank'); let count=10; const disp=document.getElementById('tgTimerDisplay'); const btn=document.getElementById('verifyTgBtn'); if(tgCountdown) clearInterval(tgCountdown); btn.disabled=true; tgCountdown=setInterval(()=>{ count--; disp.innerText=`Stay ${count}s on TG page`; btn.innerText=`⏳ ${count}s`; if(count<=0){ clearInterval(tgCountdown); btn.disabled=false; btn.innerText="✅ Claim 5 Points"; disp.innerText='Ready! Click claim'; } },1000); };
+        document.getElementById('verifyTgBtn').onclick = () => { if(currentUser.data.tgClaimed) return; let btn=document.getElementById('verifyTgBtn'); if(btn.disabled){ alert('Wait 10 seconds after opening link'); return; } let nd={...currentUser.data}; nd.tgClaimed=true; nd.points+=5; currentUser.data=nd; updateUser(currentUser.id,nd); updateUI(); document.getElementById('tgFeedback').innerHTML='✅ +5 Points!'; setTimeout(()=>document.getElementById('tgZone').style.display='none',1200); };
+        document.getElementById('redeemPromoBtn').onclick = () => { let code=document.getElementById('promoCodeInput').value.trim().toUpperCase(); let promos=JSON.parse(localStorage.getItem(PROMO_KEY)); let promo=promos.find(p=>p.code===code); if(!promo){ document.getElementById('promoFeedback').innerHTML='❌ Invalid promo'; return; } if(promo.usedBy.includes(currentUser.email)){ document.getElementById('promoFeedback').innerHTML='Already used'; return; } promo.usedBy.push(currentUser.email); localStorage.setItem(PROMO_KEY,JSON.stringify(promos)); let nd={...currentUser.data}; nd.points+=promo.points; currentUser.data=nd; updateUser(currentUser.id,nd); updateUI(); document.getElementById('promoFeedback').innerHTML=`✅ +${promo.points} points!`; };
+        document.getElementById('requestRedeemBtn').onclick = () => { let opt=document.getElementById('redeemOption').value; let email=document.getElementById('redeemEmail').value.trim(); if(!email.includes('@')){ document.getElementById('redeemFeedback').innerHTML='Valid gmail required'; return; } let need = opt==='10'?100:(opt==='20'?200:450); let codeLabel = opt==='10'?"10 Rs Code":(opt==='20'?"20 Rs Code":"50 Rs Code"); if(currentUser.data.points<need){ document.getElementById('redeemFeedback').innerHTML=`Need ${need} points`; return; } let nd={...currentUser.data}; nd.points-=need; currentUser.data=nd; updateUser(currentUser.id,nd); let reqs=JSON.parse(localStorage.getItem(REDEEM_REQUESTS_KEY)); reqs.push({id:Date.now(), userId:currentUser.id, userEmail:currentUser.email, gmailForCode:email, requestedCode:codeLabel, pointsSpent:need, status:"pending", timestamp:new Date().toISOString()}); localStorage.setItem(REDEEM_REQUESTS_KEY,JSON.stringify(reqs)); document.getElementById('redeemFeedback').innerHTML='✅ Request sent to admin!'; updateUI(); if(currentUser.email===ADMIN_EMAIL) refreshAdminData(); };
+        document.getElementById('redeemMainBtn').onclick = () => { let p=document.getElementById('redeemPanel'); p.style.display = p.style.display==='none'?'block':'none'; };
+        document.getElementById('createPromoBtn').onclick = () => { if(currentUser.email !== ADMIN_EMAIL) return; let code=document.getElementById('newPromoCode').value.trim().toUpperCase(); let pts=parseInt(document.getElementById('promoPoints').value); if(!code || isNaN(pts)){ alert('Valid code & points'); return; } let promos=JSON.parse(localStorage.getItem(PROMO_KEY)); if(promos.find(p=>p.code===code)){ alert('Code exists'); return; } promos.push({code, points:pts, usedBy:[]}); localStorage.setItem(PROMO_KEY,JSON.stringify(promos)); document.getElementById('adminFeedback').innerHTML=`✅ Promo ${code} created`; refreshAdminData(); };
+        document.getElementById('verifyCompleteReqBtn').onclick = () => { if(currentUser.email !== ADMIN_EMAIL) return; let id = document.getElementById('viewRequestsSelect').value; if(!id){ alert('Select request'); return; } let reqs=JSON.parse(localStorage.getItem(REDEEM_REQUESTS_KEY)); let idx=reqs.findIndex(r=>r.id==id); if(idx!==-1 && reqs[idx].status==='pending'){ reqs[idx].status='completed'; localStorage.setItem(REDEEM_REQUESTS_KEY,JSON.stringify(reqs)); document.getElementById('adminFeedback').innerHTML='✅ Marked Delivered'; refreshAdminData(); updateUI(); } else alert('Already processed'); };
+        document.getElementById('sendReplyBtn').onclick = () => { if(currentUser.email !== ADMIN_EMAIL) return; let cid=document.getElementById('complaintSelect').value; let reply=document.getElementById('adminReplyInput').value.trim(); if(!cid || !reply){ alert('Select complaint & write reply'); return; } let complaints=JSON.parse(localStorage.getItem(COMPLAINTS_KEY)); let idx=complaints.findIndex(c=>c.id==cid); if(idx!==-1){ complaints[idx].reply=reply; complaints[idx].status='replied'; localStorage.setItem(COMPLAINTS_KEY,JSON.stringify(complaints)); document.getElementById('adminFeedback').innerHTML='Reply sent!'; refreshAdminData(); document.getElementById('adminReplyInput').value=''; } };
+        document.getElementById('adminRefreshBtn').onclick = () => { if(currentUser.email === ADMIN_EMAIL) refreshAdminData(); };
+        document.getElementById('settingsBtn').onclick = () => document.getElementById('complaintModal').classList.add('visible');
+        document.getElementById('closeModalBtn').onclick = () => document.getElementById('complaintModal').classList.remove('visible');
+        document.getElementById('submitComplaintBtn').onclick = () => { let problem=document.getElementById('complaintText').value.trim(); if(!problem){ alert('Describe issue'); return; } let complaints=JSON.parse(localStorage.getItem(COMPLAINTS_KEY)); complaints.push({id:Date.now(), userId:currentUser.id, userEmail:currentUser.email, problem, status:"pending", reply:""}); localStorage.setItem(COMPLAINTS_KEY,JSON.stringify(complaints)); document.getElementById('complaintModal').classList.remove('visible'); document.getElementById('complaintText').value=''; alert('Message sent to admin'); if(currentUser.email===ADMIN_EMAIL) refreshAdminData(); };
+    }
+
+    // LOGIN / REGISTER UI
+    const splashDiv = document.getElementById('splashScreen'), mainAppDiv = document.getElementById('mainApp');
+    const loginEmail = document.getElementById('loginEmail'), loginPassword = document.getElementById('loginPassword'), authErrorSpan = document.getElementById('authError');
+    const doLogin = document.getElementById('doLoginBtn'), doRegister = document.getElementById('doRegisterBtn'), logoutBtn = document.getElementById('logoutBtn');
+    const resetDeviceBtn = document.getElementById('resetDeviceBtn');
+    
+    resetDeviceBtn.onclick = () => { clearDeviceSession(); alert('Device session cleared. Reloading...'); location.reload(); };
+    doLogin.onclick = () => { let res = loginUser(loginEmail.value, loginPassword.value); if(res.success){ currentUser = res.user; saveUserSession(currentUser); splashDiv.style.opacity='0'; setTimeout(()=>{ splashDiv.style.display='none'; mainAppDiv.style.display='block'; bindAllEvents(); updateUI(); drawWheel(); },400); } else authErrorSpan.innerText = res.msg; };
+    doRegister.onclick = () => { let res = registerUser(loginEmail.value, loginPassword.value); authErrorSpan.innerText = res.msg; if(res.success) loginEmail.value = loginEmail.value.trim().toLowerCase(); };
+    logoutBtn.onclick = () => logout();
+    
+    let sessionUser = loadSession();
+    if(sessionUser){ 
+        currentUser = sessionUser; 
+        splashDiv.style.display='none'; 
+        mainAppDiv.style.display='block'; 
+        bindAllEvents(); 
+        updateUI(); 
+        drawWheel(); 
+    }
+</script>
+</body>
+</html>
